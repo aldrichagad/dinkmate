@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102b25">
+  <meta name="description" content="DinkMate — fair, simple pickleball open-play rotations.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>DinkMate — Pickleball rotations</title>
+  <style>
+    :root{--bg:#f3f5ef;--paper:#fff;--ink:#142b25;--muted:#718078;--line:#e4eae4;--green:#176b4b;--lime:#d9f36a;--soft:#edf5ee;--orange:#f3a65a;--shadow:0 10px 30px rgba(20,43,37,.07)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+    button,input{font:inherit}button{cursor:pointer}.app{max-width:620px;margin:auto;padding:18px 16px 38px}
+    header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 22px}.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:14px;background:var(--ink);display:grid;place-items:center;color:var(--lime);font-size:22px;font-weight:900}.brand h1{font-size:20px;letter-spacing:-.7px;margin:0}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px;letter-spacing:.5px;text-transform:uppercase}.status{font-size:11px;color:var(--green);background:#e3f3e7;padding:7px 10px;border-radius:30px;font-weight:700}
+    .hero{background:var(--ink);color:white;border-radius:26px;padding:22px;position:relative;overflow:hidden;box-shadow:var(--shadow)}.hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(217,243,106,.22);border-radius:50%;right:-80px;top:-85px;box-shadow:0 0 0 24px rgba(217,243,106,.04),0 0 0 50px rgba(217,243,106,.03)}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#b6c8bd;font-weight:700}.hero h2{font-size:29px;line-height:1.08;letter-spacing:-1.2px;margin:10px 0 8px;max-width:310px}.hero p{color:#c2d0c8;font-size:13px;margin:0;line-height:1.5}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px;position:relative;z-index:1}.stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:11px}.stat strong{display:block;font-size:22px;color:var(--lime);letter-spacing:-.5px}.stat span{font-size:10px;color:#c2d0c8}
+    .section{margin-top:22px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}.section h3{font-size:15px;margin:0;letter-spacing:-.2px}.sub{font-size:11px;color:var(--muted)}.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:var(--shadow)}
+    .match-empty{text-align:center;padding:22px 10px}.ball{width:52px;height:52px;border-radius:18px;background:var(--soft);display:grid;place-items:center;font-size:25px;margin:0 auto 12px}.match-empty h3{font-size:17px;margin:0 0 6px}.match-empty p{font-size:12px;color:var(--muted);line-height:1.5;margin:0 auto 15px;max-width:290px}
+    .primary{border:0;border-radius:14px;background:var(--green);color:white;padding:14px 18px;font-size:14px;font-weight:800;width:100%;box-shadow:0 5px 12px rgba(23,107,75,.18)}.primary:active{transform:scale(.99)}.secondary{border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);padding:10px 13px;font-size:12px;font-weight:700}.danger{color:#a53c31;border-color:#f0d9d5}.actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1}
+    .match-card{padding:17px;border-radius:18px;background:#f8faf7;border:1px solid var(--line)}.match-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.court{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--green)}.round{font-size:11px;color:var(--muted);background:white;border:1px solid var(--line);border-radius:30px;padding:6px 9px}.team{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.player-chip{background:white;border:1px solid #dfe8df;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:800;min-width:105px;text-align:center}.team-label{text-align:center;font-size:9px;color:var(--muted);font-weight:800;letter-spacing:1px;margin:0 0 7px}.vs{text-align:center;font-size:10px;color:#9aa69e;font-weight:900;letter-spacing:2px;margin:12px}
+    .rest-wrap{display:flex;flex-wrap:wrap;gap:7px}.rest-pill{background:#f1f4f0;border:1px solid var(--line);border-radius:30px;padding:7px 10px;font-size:11px;color:#506158;font-weight:650}
+    .player-list{display:grid;gap:7px}.player-row{display:flex;align-items:center;gap:10px;padding:9px 10px;background:#fbfcfa;border:1px solid #edf0ec;border-radius:12px}.rank{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:#edf5ee;color:var(--green);font-size:10px;font-weight:900}.player-name{flex:1;font-size:13px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.game-count{font-size:11px;color:var(--muted);background:white;border:1px solid var(--line);border-radius:20px;padding:5px 8px}.game-count.low{background:#e7f5e8;color:var(--green);border-color:#d7ead9;font-weight:800}
+    .history-item{padding:11px 0;border-bottom:1px solid var(--line)}.history-item:last-child{border-bottom:0;padding-bottom:0}.history-head{display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:5px}.history-teams{font-size:12px;color:#56655d;line-height:1.5}.history-teams b{color:var(--ink)}
+    .edit-grid{display:grid;gap:8px}.edit-row{display:flex;align-items:center;gap:8px}.edit-row label{font-size:11px;color:var(--muted);width:20px}.edit-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:#fbfcfa;color:var(--ink);font-size:13px}
+    .footer{text-align:center;color:#97a39b;font-size:10px;margin-top:24px}.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#142b25;color:white;padding:11px 16px;border-radius:30px;font-size:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5;white-space:nowrap}.toast.show{opacity:1}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(10,25,20,.45);display:none;align-items:flex-end;justify-content:center;padding:14px;z-index:4}.modal-backdrop.open{display:flex}.modal{width:min(100%,580px);background:white;border-radius:22px;padding:18px;max-height:85vh;overflow:auto}.modal h3{margin:0 0 5px;font-size:17px}.modal p{font-size:12px;color:var(--muted);margin:0 0 15px;line-height:1.5}.modal-actions{display:flex;gap:8px;margin-top:14px}.modal-actions button{flex:1}
+    @media(min-width:600px){.app{padding-top:28px}.hero{padding:27px}.hero h2{font-size:34px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">D</div><div><h1>DinkMate</h1><small>Pickleball open play</small></div></div>
+    <div class="status" id="connection">● Ready offline</div>
+  </header>
+  <section class="hero">
+    <div class="eyebrow">Your open-play session</div>
+    <h2>Fair games.<br>Fresh pairings.</h2>
+    <p>One court · Doubles · Ten players<br>Smart rotation keeps the games balanced.</p>
+    <div class="stats">
+      <div class="stat"><strong id="roundStat">0</strong><span>Matches played</span></div>
+      <div class="stat"><strong id="totalStat">0</strong><span>Player games</span></div>
+      <div class="stat"><strong id="spreadStat">0</strong><span>Game difference</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h3>Next match</h3><span class="sub" id="nextHint">4 playing · 6 resting</span></div>
+    <div class="panel" id="matchArea">
+      <div class="match-empty"><div class="ball">🏓</div><h3>Ready to get on court?</h3><p>Generate a fair matchup. Players with fewer games get priority, with repeat pairings avoided where possible.</p><button class="primary" id="generateBtn">Generate next match&nbsp; →</button></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h3>Players</h3><button class="secondary" id="editBtn">Edit names</button></div>
+    <div class="panel"><div class="player-list" id="playerList"></div></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h3>Resting this round</h3><span class="sub">Next match</span></div>
+    <div class="panel"><div class="rest-wrap" id="restList"><span class="sub">Generate a match to see who's resting.</span></div></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h3>Match history</h3><span class="sub" id="historyCount">No matches yet</span></div>
+    <div class="panel" id="historyList"><div class="sub">Completed matches will appear here.</div></div>
+  </section>
+  <div class="section"><button class="secondary danger" id="resetBtn" style="width:100%">Reset session</button></div>
+  <div class="footer">DinkMate · Your session is saved on this device</div>
+</div>
+
+<div class="modal-backdrop" id="editModal">
+  <div class="modal"><h3>Edit player names</h3><p>Update the ten player names for this session. Changing names won't erase game counts or match history.</p><div class="edit-grid" id="editFields"></div><div class="modal-actions"><button class="secondary" id="cancelEdit">Cancel</button><button class="primary" id="saveNames">Save names</button></div></div>
+</div>
+<div class="modal-backdrop" id="resetModal">
+  <div class="modal"><h3>Start a fresh session?</h3><p>This clears the current game counts, match history, and pairing history. Your player names will stay.</p><div class="modal-actions"><button class="secondary" id="cancelReset">Keep session</button><button class="primary" id="confirmReset">Reset session</button></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const KEY = "dinkmate-session-v1";
+  const defaultNames = Array.from({length:10},(_,i)=>`Player ${i+1}`);
+  const blank = () => ({players:defaultNames.map((name,id)=>({id,name,games:0})),partners:{},opponents:{},history:[],pending:null});
+  let state;
+  try { state = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch { state=blank(); }
+  if (!state.players || state.players.length!==10) state=blank();
+  const $ = id => document.getElementById(id);
+  const save = () => localStorage.setItem(KEY,JSON.stringify(state));
+  const pairKey = (a,b) => [a,b].sort((x,y)=>x-y).join("-");
+  const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const toast = msg => { $("toast").textContent=msg; $("toast").classList.add("show"); setTimeout(()=>$("toast").classList.remove("show"),2100); };
+  const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function render(){
+    const counts=state.players.map(p=>p.games), min=Math.min(...counts), max=Math.max(...counts);
+    $("roundStat").textContent=state.history.length;
+    $("totalStat").textContent=counts.reduce((a,b)=>a+b,0);
+    $("spreadStat").textContent=max-min;
+    $("playerList").innerHTML=[...state.players].sort((a,b)=>a.games-b.games || a.name.localeCompare(b.name)).map((p,i)=>`<div class="player-row"><div class="rank">${String(i+1).padStart(2,"0")}</div><div class="player-name">${esc(p.name)}</div><div class="game-count ${p.games===min?"low":""}">${p.games} ${p.games===1?"game":"games"}</div></div>`).join("");
+    $("historyCount").textContent=state.history.length?`${state.history.length} ${state.history.length===1?"match":"matches"}`:"No matches yet";
+    $("historyList").innerHTML=state.history.length?[...state.history].reverse().map(h=>`<div class="history-item"><div class="history-head"><span>ROUND ${h.round}</span><span>${h.teams[0].concat(h.teams[1]).map(i=>state.players[i].games).join(" · ")}</span></div><div class="history-teams"><b>${esc(state.players[h.teams[0][0]].name)} + ${esc(state.players[h.teams[0][1]].name)}</b> vs ${esc(state.players[h.teams[1][0]].name)} + ${esc(state.players[h.teams[1][1]].name)}</div></div>`).join(""):`<div class="sub">Completed matches will appear here.</div>`;
+    if(state.pending) renderPending(); else {
+      $("matchArea").innerHTML=`<div class="match-empty"><div class="ball">🏓</div><h3>Ready for the next game?</h3><p>The scheduler prioritizes players with fewer games and rotates partners and opponents.</p><button class="primary" id="generateBtn2">Generate next match&nbsp; →</button></div>`;
+      $("generateBtn2").addEventListener("click",generate);
+      $("restList").innerHTML='<span class="sub">Generate a match to see who is resting.</span>';
+    }
+    $("generateBtn").style.display=state.pending?"none":"block";
+  }
+  function renderPending(){
+    const m=state.pending, playing=[...m.teams[0],...m.teams[1]], resting=state.players.map((p,i)=>i).filter(i=>!playing.includes(i));
+    $("matchArea").innerHTML=`<div class="match-card"><div class="match-top"><span class="court">COURT 1 · DOUBLES</span><span class="round">ROUND ${state.history.length+1}</span></div><div class="team-label">TEAM A</div><div class="team"><div class="player-chip">${esc(state.players[m.teams[0][0]].name)}</div><div class="player-chip">${esc(state.players[m.teams[0][1]].name)}</div></div><div class="vs">— VS —</div><div class="team-label">TEAM B</div><div class="team"><div class="player-chip">${esc(state.players[m.teams[1][0]].name)}</div><div class="player-chip">${esc(state.players[m.teams[1][1]].name)}</div></div><div class="actions"><button class="secondary" id="regenBtn">↻ New matchup</button><button class="secondary" id="undoPendingBtn">Cancel</button></div><button class="primary" id="completeBtn" style="margin-top:9px">✓ Mark match complete</button></div>`;
+    $("restList").innerHTML=resting.map(i=>`<span class="rest-pill">${esc(state.players[i].name)}</span>`).join("");
+    $("regenBtn").addEventListener("click",generate); $("undoPendingBtn").addEventListener("click",()=>{state.pending=null;save();render();});
+    $("completeBtn").addEventListener("click",complete);
+  }
+  function generate(){
+    const counts=state.players.map(p=>p.games), min=Math.min(...counts);
+    // Select the four players with the fewest games. Randomize only within equal-count groups.
+    const sorted=[...state.players.keys()].sort((a,b)=>counts[a]-counts[b]);
+    const chosen=[];
+    for(let i=0;i<sorted.length;){
+      let j=i+1; while(j<sorted.length && counts[sorted[j]]===counts[sorted[i]]) j++;
+      chosen.push(...shuffle(sorted.slice(i,j))); i=j;
+    }
+    const four=chosen.slice(0,4);
+    const splits=[
+      [[four[0],four[1]],[four[2],four[3]]],
+      [[four[0],four[2]],[four[1],four[3]]],
+      [[four[0],four[3]],[four[1],four[2]]]
+    ];
+    let best=null,bestScore=Infinity;
+    for(const teams of splits){
+      const partnerScore=(state.partners[pairKey(...teams[0])]||0)+(state.partners[pairKey(...teams[1])]||0);
+      let opponentScore=0;
+      for(const a of teams[0]) for(const b of teams[1]) opponentScore+=state.opponents[pairKey(a,b)]||0;
+      const score=partnerScore*12+opponentScore*2+Math.random()*.15;
+      if(score<bestScore){bestScore=score;best=teams;}
+    }
+    state.pending={teams:best}; save(); render();
+  }
+  function complete(){
+    const m=state.pending, playing=[...m.teams[0],...m.teams[1]];
+    playing.forEach(i=>state.players[i].games++);
+    for(const team of m.teams){const k=pairKey(...team);state.partners[k]=(state.partners[k]||0)+1;}
+    for(const a of m.teams[0])for(const b of m.teams[1]){const k=pairKey(a,b);state.opponents[k]=(state.opponents[k]||0)+1;}
+    state.history.push({round:state.history.length+1,teams:m.teams});
+    state.pending=null;save();render();toast("Match completed — game counts updated!");
+  }
+  function openEdit(){
+    $("editFields").innerHTML=state.players.map((p,i)=>`<div class="edit-row"><label>${i+1}</label><input maxlength="24" id="name${i}" value="${esc(p.name)}" aria-label="Player ${i+1} name"></div>`).join("");
+    $("editModal").classList.add("open");
+  }
+  $("editBtn").addEventListener("click",openEdit);
+  $("cancelEdit").addEventListener("click",()=>$("editModal").classList.remove("open"));
+  $("saveNames").addEventListener("click",()=>{
+    state.players.forEach((p,i)=>{const v=$("name"+i).value.trim();p.name=v||`Player ${i+1}`;});
+    save();$("editModal").classList.remove("open");render();toast("Player names saved.");
+  });
+  $("resetBtn").addEventListener("click",()=>$("resetModal").classList.add("open"));
+  $("cancelReset").addEventListener("click",()=>$("resetModal").classList.remove("open"));
+  $("confirmReset").addEventListener("click",()=>{const names=state.players.map(p=>p.name);state=blank();state.players.forEach((p,i)=>p.name=names[i]);save();$("resetModal").classList.remove("open");render();toast("Fresh session started.");});
+  $("generateBtn").addEventListener("click",generate);
+  if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+  render();
+})();
+</script>
+</body>
+</html>
