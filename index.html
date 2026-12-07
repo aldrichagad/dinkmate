@@ -7,7 +7,7 @@
   <meta name="description" content="DinkMate — fair, simple pickleball open-play rotations.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <title>DinkMate — Pickleball rotations</title>
   <style>
     :root{--bg:#f3f5ef;--paper:#fff;--ink:#142b25;--muted:#718078;--line:#e4eae4;--green:#176b4b;--lime:#d9f36a;--soft:#edf5ee;--orange:#f3a65a;--shadow:0 10px 30px rgba(20,43,37,.07)}
@@ -27,143 +27,28 @@
     .modal-backdrop{position:fixed;inset:0;background:rgba(10,25,20,.45);display:none;align-items:flex-end;justify-content:center;padding:14px;z-index:4}.modal-backdrop.open{display:flex}.modal{width:min(100%,580px);background:white;border-radius:22px;padding:18px;max-height:85vh;overflow:auto}.modal h3{margin:0 0 5px;font-size:17px}.modal p{font-size:12px;color:var(--muted);margin:0 0 15px;line-height:1.5}.modal-actions{display:flex;gap:8px;margin-top:14px}.modal-actions button{flex:1}
     @media(min-width:600px){.app{padding-top:28px}.hero{padding:27px}.hero h2{font-size:34px}}
   </style>
-</head>
-<body>
-<div class="app">
-  <header>
-    <div class="brand"><div class="logo">D</div><div><h1>DinkMate</h1><small>Pickleball open play</small></div></div>
-    <div class="status" id="connection">● Ready offline</div>
-  </header>
-  <section class="hero">
-    <div class="eyebrow">Your open-play session</div>
-    <h2>Fair games.<br>Fresh pairings.</h2>
-    <p>One court · Doubles · Ten players<br>Smart rotation keeps the games balanced.</p>
-    <div class="stats">
-      <div class="stat"><strong id="roundStat">0</strong><span>Matches played</span></div>
-      <div class="stat"><strong id="totalStat">0</strong><span>Player games</span></div>
-      <div class="stat"><strong id="spreadStat">0</strong><span>Game difference</span></div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-head"><h3>Next match</h3><span class="sub" id="nextHint">4 playing · 6 resting</span></div>
-    <div class="panel" id="matchArea">
-      <div class="match-empty"><div class="ball">🏓</div><h3>Ready to get on court?</h3><p>Generate a fair matchup. Players with fewer games get priority, with repeat pairings avoided where possible.</p><button class="primary" id="generateBtn">Generate next match&nbsp; →</button></div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-head"><h3>Players</h3><button class="secondary" id="editBtn">Edit names</button></div>
-    <div class="panel"><div class="player-list" id="playerList"></div></div>
-  </section>
-
-  <section class="section">
-    <div class="section-head"><h3>Resting this round</h3><span class="sub">Next match</span></div>
-    <div class="panel"><div class="rest-wrap" id="restList"><span class="sub">Generate a match to see who's resting.</span></div></div>
-  </section>
-
-  <section class="section">
-    <div class="section-head"><h3>Match history</h3><span class="sub" id="historyCount">No matches yet</span></div>
-    <div class="panel" id="historyList"><div class="sub">Completed matches will appear here.</div></div>
-  </section>
-  <div class="section"><button class="secondary danger" id="resetBtn" style="width:100%">Reset session</button></div>
-  <div class="footer">DinkMate · Your session is saved on this device</div>
-</div>
-
-<div class="modal-backdrop" id="editModal">
-  <div class="modal"><h3>Edit player names</h3><p>Update the ten player names for this session. Changing names won't erase game counts or match history.</p><div class="edit-grid" id="editFields"></div><div class="modal-actions"><button class="secondary" id="cancelEdit">Cancel</button><button class="primary" id="saveNames">Save names</button></div></div>
-</div>
-<div class="modal-backdrop" id="resetModal">
-  <div class="modal"><h3>Start a fresh session?</h3><p>This clears the current game counts, match history, and pairing history. Your player names will stay.</p><div class="modal-actions"><button class="secondary" id="cancelReset">Keep session</button><button class="primary" id="confirmReset">Reset session</button></div></div>
-</div>
-<div class="toast" id="toast"></div>
-
-<script>
-(() => {
-  const KEY = "dinkmate-session-v1";
-  const defaultNames = Array.from({length:10},(_,i)=>`Player ${i+1}`);
-  const blank = () => ({players:defaultNames.map((name,id)=>({id,name,games:0})),partners:{},opponents:{},history:[],pending:null});
-  let state;
-  try { state = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch { state=blank(); }
-  if (!state.players || state.players.length!==10) state=blank();
-  const $ = id => document.getElementById(id);
-  const save = () => localStorage.setItem(KEY,JSON.stringify(state));
-  const pairKey = (a,b) => [a,b].sort((x,y)=>x-y).join("-");
-  const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
-  const toast = msg => { $("toast").textContent=msg; $("toast").classList.add("show"); setTimeout(()=>$("toast").classList.remove("show"),2100); };
-  const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  function render(){
-    const counts=state.players.map(p=>p.games), min=Math.min(...counts), max=Math.max(...counts);
-    $("roundStat").textContent=state.history.length;
-    $("totalStat").textContent=counts.reduce((a,b)=>a+b,0);
-    $("spreadStat").textContent=max-min;
-    $("playerList").innerHTML=[...state.players].sort((a,b)=>a.games-b.games || a.name.localeCompare(b.name)).map((p,i)=>`<div class="player-row"><div class="rank">${String(i+1).padStart(2,"0")}</div><div class="player-name">${esc(p.name)}</div><div class="game-count ${p.games===min?"low":""}">${p.games} ${p.games===1?"game":"games"}</div></div>`).join("");
-    $("historyCount").textContent=state.history.length?`${state.history.length} ${state.history.length===1?"match":"matches"}`:"No matches yet";
-    $("historyList").innerHTML=state.history.length?[...state.history].reverse().map(h=>`<div class="history-item"><div class="history-head"><span>ROUND ${h.round}</span><span>${h.teams[0].concat(h.teams[1]).map(i=>state.players[i].games).join(" · ")}</span></div><div class="history-teams"><b>${esc(state.players[h.teams[0][0]].name)} + ${esc(state.players[h.teams[0][1]].name)}</b> vs ${esc(state.players[h.teams[1][0]].name)} + ${esc(state.players[h.teams[1][1]].name)}</div></div>`).join(""):`<div class="sub">Completed matches will appear here.</div>`;
-    if(state.pending) renderPending(); else {
-      $("matchArea").innerHTML=`<div class="match-empty"><div class="ball">🏓</div><h3>Ready for the next game?</h3><p>The scheduler prioritizes players with fewer games and rotates partners and opponents.</p><button class="primary" id="generateBtn2">Generate next match&nbsp; →</button></div>`;
-      $("generateBtn2").addEventListener("click",generate);
-      $("restList").innerHTML='<span class="sub">Generate a match to see who is resting.</span>';
-    }
-    $("generateBtn").style.display=state.pending?"none":"block";
-  }
-  function renderPending(){
-    const m=state.pending, playing=[...m.teams[0],...m.teams[1]], resting=state.players.map((p,i)=>i).filter(i=>!playing.includes(i));
-    $("matchArea").innerHTML=`<div class="match-card"><div class="match-top"><span class="court">COURT 1 · DOUBLES</span><span class="round">ROUND ${state.history.length+1}</span></div><div class="team-label">TEAM A</div><div class="team"><div class="player-chip">${esc(state.players[m.teams[0][0]].name)}</div><div class="player-chip">${esc(state.players[m.teams[0][1]].name)}</div></div><div class="vs">— VS —</div><div class="team-label">TEAM B</div><div class="team"><div class="player-chip">${esc(state.players[m.teams[1][0]].name)}</div><div class="player-chip">${esc(state.players[m.teams[1][1]].name)}</div></div><div class="actions"><button class="secondary" id="regenBtn">↻ New matchup</button><button class="secondary" id="undoPendingBtn">Cancel</button></div><button class="primary" id="completeBtn" style="margin-top:9px">✓ Mark match complete</button></div>`;
-    $("restList").innerHTML=resting.map(i=>`<span class="rest-pill">${esc(state.players[i].name)}</span>`).join("");
-    $("regenBtn").addEventListener("click",generate); $("undoPendingBtn").addEventListener("click",()=>{state.pending=null;save();render();});
-    $("completeBtn").addEventListener("click",complete);
-  }
-  function generate(){
-    const counts=state.players.map(p=>p.games), min=Math.min(...counts);
-    // Select the four players with the fewest games. Randomize only within equal-count groups.
-    const sorted=[...state.players.keys()].sort((a,b)=>counts[a]-counts[b]);
-    const chosen=[];
-    for(let i=0;i<sorted.length;){
-      let j=i+1; while(j<sorted.length && counts[sorted[j]]===counts[sorted[i]]) j++;
-      chosen.push(...shuffle(sorted.slice(i,j))); i=j;
-    }
-    const four=chosen.slice(0,4);
-    const splits=[
-      [[four[0],four[1]],[four[2],four[3]]],
-      [[four[0],four[2]],[four[1],four[3]]],
-      [[four[0],four[3]],[four[1],four[2]]]
-    ];
-    let best=null,bestScore=Infinity;
-    for(const teams of splits){
-      const partnerScore=(state.partners[pairKey(...teams[0])]||0)+(state.partners[pairKey(...teams[1])]||0);
-      let opponentScore=0;
-      for(const a of teams[0]) for(const b of teams[1]) opponentScore+=state.opponents[pairKey(a,b)]||0;
-      const score=partnerScore*12+opponentScore*2+Math.random()*.15;
-      if(score<bestScore){bestScore=score;best=teams;}
-    }
-    state.pending={teams:best}; save(); render();
-  }
-  function complete(){
-    const m=state.pending, playing=[...m.teams[0],...m.teams[1]];
-    playing.forEach(i=>state.players[i].games++);
-    for(const team of m.teams){const k=pairKey(...team);state.partners[k]=(state.partners[k]||0)+1;}
-    for(const a of m.teams[0])for(const b of m.teams[1]){const k=pairKey(a,b);state.opponents[k]=(state.opponents[k]||0)+1;}
-    state.history.push({round:state.history.length+1,teams:m.teams});
-    state.pending=null;save();render();toast("Match completed — game counts updated!");
-  }
-  function openEdit(){
-    $("editFields").innerHTML=state.players.map((p,i)=>`<div class="edit-row"><label>${i+1}</label><input maxlength="24" id="name${i}" value="${esc(p.name)}" aria-label="Player ${i+1} name"></div>`).join("");
-    $("editModal").classList.add("open");
-  }
-  $("editBtn").addEventListener("click",openEdit);
-  $("cancelEdit").addEventListener("click",()=>$("editModal").classList.remove("open"));
-  $("saveNames").addEventListener("click",()=>{
-    state.players.forEach((p,i)=>{const v=$("name"+i).value.trim();p.name=v||`Player ${i+1}`;});
-    save();$("editModal").classList.remove("open");render();toast("Player names saved.");
-  });
-  $("resetBtn").addEventListener("click",()=>$("resetModal").classList.add("open"));
-  $("cancelReset").addEventListener("click",()=>$("resetModal").classList.remove("open"));
-  $("confirmReset").addEventListener("click",()=>{const names=state.players.map(p=>p.name);state=blank();state.players.forEach((p,i)=>p.name=names[i]);save();$("resetModal").classList.remove("open");render();toast("Fresh session started.");});
-  $("generateBtn").addEventListener("click",generate);
-  if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-  render();
+<style>
+nav{display:flex;position:sticky;bottom:0;background:white;border:1px solid var(--line);border-radius:18px;padding:8px;gap:4px;z-index:2;margin-top:20px;box-shadow:var(--shadow)}nav button{flex:1;border:0;background:white;padding:12px 2px;border-radius:10px;font-size:12px;color:var(--muted);font-weight:700}nav button.active{background:var(--green);color:white}select,input{font:inherit;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font-size:16px}button:disabled{opacity:.45;cursor:default}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:right;padding:10px 5px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left} .score{display:grid;grid-template-columns:1fr 1fr;gap:12px}.score input,.score select{width:100%;margin:6px 0}.muted{color:var(--muted);font-size:12px}.win{color:var(--green);font-weight:800}.modal input{font-size:16px}.modal{padding-bottom:calc(18px + env(safe-area-inset-bottom))}.player-row{flex-wrap:wrap}.player-row input{flex:1;width:100px}.hero p{position:relative;z-index:1}.section[hidden]{display:none} .error{color:#a53c31;font-size:13px} .actions{flex-wrap:wrap}
+</style></head><body><div class="app"><header><div class="brand"><div class="logo">D</div><div><h1>DinkMate</h1><small>Pickleball open play · v2</small></div></div><div class="status" id="connection"></div></header><section class="hero"><div class="eyebrow">Your open-play session</div><h2>Fair games.<br>Fresh pairings.</h2><p id="summary"></p><div class="stats"><div class="stat"><strong id="matches"></strong><span>Matches played</span></div><div class="stat"><strong id="active"></strong><span>Active players</span></div><div class="stat"><strong id="spread"></strong><span>Game difference</span></div></div></section><main id="content"></main><nav id="nav"></nav><div class="footer">DinkMate · Saved on this device</div></div><div class="modal-backdrop" id="modal"><div class="modal" role="dialog" aria-modal="true" id="dialog"></div></div><div class="toast" id="toast" role="status"></div><script>
+(()=>{'use strict';
+const KEY='dinkmate-session-v1', $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank=()=>({players:Array.from({length:10},(_,id)=>({id,name:`Player ${id+1}`,active:true})),history:[],pending:null,nextId:10});
+let s;try{s=JSON.parse(localStorage.getItem(KEY))||blank()}catch{s=blank()}if(!Array.isArray(s.players)||!Array.isArray(s.history))s=blank();s.players.forEach(p=>{if(p.active===undefined)p.active=true});s.nextId=Math.max(s.nextId||0,...s.players.map(p=>p.id+1),0);let tab='Play',sort='rate',stats,partners,opponents;
+const player=id=>s.players.find(p=>p.id===id), name=id=>esc(player(id)?.name||'Unknown player'), active=()=>s.players.filter(p=>p.active), key=(a,b)=>[a,b].sort((a,b)=>a-b).join('-'), inc=(o,k)=>o[k]=(o[k]||0)+1;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{alert('Unable to save session on this device. Keep this app open and check storage.')}}
+function derive(){stats=new Map(s.players.map(p=>[p.id,{gp:0,w:0,l:0,pf:0,pa:0,last:-1}]));partners={};opponents={};s.history.forEach((h,i)=>{h.teams.forEach((t,j)=>{inc(partners,key(...t));t.forEach(id=>{let x=stats.get(id);if(!x)return;x.gp++;x.last=i;if(h.score){let a=h.score[j],b=h.score[1-j];x.w+=Number(a>b);x.l+=Number(a<b);x.pf+=a;x.pa+=b}})});for(const a of h.teams[0])for(const b of h.teams[1])inc(opponents,key(a,b))})}
+const rate=x=>x.w+x.l?x.w/(x.w+x.l):null, diff=x=>x.pf-x.pa;
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function modal(html){$('dialog').innerHTML=html;$('modal').classList.add('open')}function close(){$('modal').classList.remove('open')}function bind(id,fn){$(id)?.addEventListener('click',fn)}
+function render(){derive();let a=active(), counts=a.map(p=>stats.get(p.id).gp);$('matches').textContent=s.history.length;$('active').textContent=a.length;$('spread').textContent=counts.length?Math.max(...counts)-Math.min(...counts):0;$('summary').textContent=`One court · Doubles · ${a.length} active players`;$('nav').innerHTML=['Play','Leaderboard','Players','History'].map(t=>`<button class="${t===tab?'active':''}" data-tab="${t}">${t}</button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});({Play:play,Leaderboard:leaderboard,Players:players,History:history}[tab])()}
+const section=(title,body)=>`<section class="section"><div class="section-head"><h3>${title}</h3></div><div class="panel">${body}</div></section>`;
+function play(){let a=active(),m=s.pending;let body=m?`<div class="match-card"><div class="match-top"><span class="court">COURT 1 · DOUBLES</span><span class="round">ROUND ${s.history.length+1}</span></div>${m.teams.map((t,i)=>`${i?'<div class="vs">— VS —</div>':''}<div class="team-label">TEAM ${i?'B':'A'}</div><div class="team">${t.map(id=>`<div class="player-chip">${name(id)}</div>`).join('')}</div>`).join('')}<div class="actions"><button class="secondary" id="auto">New auto match</button><button class="secondary" id="custom">Edit teams</button><button class="secondary" id="cancel">Cancel</button></div><button class="primary" id="complete" style="margin-top:10px">Mark match complete</button></div>`:`<div class="match-empty"><div class="ball">🏓</div><h3>${a.length<4?'At least four active players needed':'Ready for the next game?'}</h3><p>Choose a fair automatic rotation or set your own teams.</p><button class="primary" id="auto" ${a.length<4?'disabled':''}>Generate fair match</button><button class="secondary" id="custom" style="width:100%;margin-top:8px" ${a.length<4?'disabled':''}>Custom match</button></div>`;$('content').innerHTML=section('Next match',body)+section('Resting this round',m?`<div class="rest-wrap">${a.filter(p=>!m.teams.flat().includes(p.id)).map(p=>`<span class="rest-pill">${esc(p.name)}</span>`).join('')||'Nobody resting'}</div>`:'<span class="muted">Generate a match to see who is resting.</span>');bind('auto',generate);bind('custom',custom);bind('cancel',()=>{s.pending=null;save();render()});bind('complete',()=>scoreDialog(null))}
+function generate(){let a=active();if(a.length<4)return;let four=a.map(p=>({id:p.id,r:Math.random()})).sort((a,b)=>stats.get(a.id).gp-stats.get(b.id).gp||stats.get(a.id).last-stats.get(b.id).last||a.r-b.r).slice(0,4).map(p=>p.id);let [a0,b,c,d]=four;let splits=[[[a0,b],[c,d]],[[a0,c],[b,d]],[[a0,d],[b,c]]];let cost=t=>12*t.reduce((v,p)=>v+(partners[key(...p)]||0),0)+2*t[0].reduce((v,x)=>v+t[1].reduce((w,y)=>w+(opponents[key(x,y)]||0),0),0);s.pending={teams:splits.map(t=>({t,c:cost(t)+Math.random()*.1})).sort((a,b)=>a.c-b.c)[0].t};save();render()}
+function custom(){let ids=s.pending?.teams.flat()||[];modal(`<h3>Custom match</h3><p>Choose four different active players.</p><div class="score">${[0,1].map(t=>`<div><b>Team ${t?'B':'A'}</b>${[t*2,t*2+1].map(i=>`<select aria-label="Team ${t?'B':'A'} player ${i%2+1}" id="pick${i}"><option value="">Select player</option>${active().map(p=>`<option value="${p.id}" ${ids[i]===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`).join('')}</div>`).join('')}</div><div id="err" class="error"></div><div class="modal-actions"><button class="secondary" id="close">Cancel</button><button class="primary" id="confirm">Confirm teams</button></div>`);let picks=Array.from({length:4},(_,i)=>$('pick'+i));function check(){let v=picks.map(e=>e.value);picks.forEach((e,i)=>Array.from(e.options).forEach(o=>o.disabled=o.value!==''&&v.some((x,j)=>j!==i&&x===o.value)));$('confirm').disabled=v.includes('')||new Set(v).size!==4}picks.forEach(e=>e.onchange=check);check();bind('close',close);bind('confirm',()=>{let v=picks.map(e=>Number(e.value));s.pending={teams:[v.slice(0,2),v.slice(2)]};save();close();render()})}
+function scoreDialog(i){let h=i===null?s.pending:s.history[i];if(!h)return;modal(`<h3>${i===null?'Complete match':'Edit match score'}</h3><p>Enter final scores. The higher score wins; ties are not allowed.</p><div class="score">${h.teams.map((t,j)=>`<div><b>Team ${j?'B':'A'}</b><p>${t.map(name).join(' + ')}</p><input id="score${j}" type="number" inputmode="numeric" min="0" step="1" placeholder="Score" aria-label="Team ${j?'B':'A'} score" value="${h.score?.[j]??''}"></div>`).join('')}</div><div id="err" class="error"></div><div class="modal-actions"><button class="secondary" id="close">Cancel</button><button class="primary" id="confirm">Save result</button></div>`);bind('close',close);bind('confirm',()=>{let raw=[$('score0').value,$('score1').value],v=raw.map(Number);if(raw.some(x=>x.trim()==='')||v.some(x=>!Number.isSafeInteger(x)||x<0)||v[0]===v[1]){$('err').textContent='Enter two different non-negative whole-number scores.';return}if(i===null){s.history.push({teams:h.teams,score:v});s.pending=null}else h.score=v;save();close();render();toast('Result saved')})}
+function leaderboard(){let rows=s.players.filter(p=>p.active||stats.get(p.id).gp);let metric=x=>sort==='rate'?(rate(x)??-1):sort==='diff'?diff(x):x[sort];rows.sort((a,b)=>metric(stats.get(b.id))-metric(stats.get(a.id))||diff(stats.get(b.id))-diff(stats.get(a.id))||a.name.localeCompare(b.name));$('content').innerHTML=section('Leaderboard',`<label class="muted">Sort by <select id="sort">${[['rate','Win %'],['gp','Games played'],['w','Wins'],['l','Losses'],['diff','Point differential'],['pf','Points for'],['pa','Points against']].map(([v,l])=>`<option value="${v}" ${sort===v?'selected':''}>${l}</option>`).join('')}</select></label><div class="tablewrap"><table><thead><tr>${['Player','GP','W','L','Win %','PF','PA','+/-'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(p=>{let x=stats.get(p.id);return `<tr><td>${esc(p.name)}${p.active?'':' (left)'}</td><td>${x.gp}</td><td class="win">${x.w}</td><td>${x.l}</td><td>${rate(x)===null?'—':Math.round(rate(x)*100)+'%'}</td><td>${x.pf}</td><td>${x.pa}</td><td>${diff(x)>0?'+':''}${diff(x)}</td></tr>`}).join('')}</tbody></table></div><p class="muted">GP: all games. Win % and points use scored games only. PF/PA: points for/against. +/-: point differential.</p>`);$('sort').onchange=e=>{sort=e.target.value;render()}}
+function players(){$('content').innerHTML=section('Manage players',`<form id="add" class="actions"><input id="newName" maxlength="24" required placeholder="Player name" aria-label="New player name" style="flex:1"><button class="secondary" type="submit">Add</button></form><p class="muted">Removing a player preserves their history. Roster changes cancel an unplayed match.</p><div class="player-list">${s.players.map(p=>`<div class="player-row"><input aria-label="Player name" maxlength="24" data-name="${p.id}" value="${esc(p.name)}"><span class="game-count">${stats.get(p.id).gp} GP</span><button class="secondary ${p.active?'danger':''}" data-toggle="${p.id}">${p.active?'Remove':'Rejoin'}</button></div>`).join('')}</div><p class="muted">Names save when you finish editing.</p>`)+section('Session','<button class="secondary danger" id="reset" style="width:100%">Reset session</button>');$('add').onsubmit=e=>{e.preventDefault();let n=$('newName').value.trim();if(!n)return;s.players.push({id:s.nextId++,name:n,active:true});s.pending=null;save();render()};$('content').querySelectorAll('[data-name]').forEach(e=>e.onchange=()=>{let p=player(Number(e.dataset.name));p.name=e.value.trim()||p.name;e.value=p.name;save()});$('content').querySelectorAll('[data-toggle]').forEach(e=>e.onclick=()=>{let p=player(Number(e.dataset.toggle));p.active=!p.active;s.pending=null;save();render()});bind('reset',()=>{if(confirm('Clear all match history and scores? Active player names will stay.')){s.players=active();s.history=[];s.pending=null;save();render()}})}
+function history(){$('content').innerHTML=section('Match history',s.history.length?s.history.map((h,i)=>`<div class="history-item"><div class="history-head"><span>ROUND ${i+1}</span><span>${h.score?'Completed':'Unrecorded score'}</span></div>${h.teams.map((t,j)=>`<div class="history-teams ${h.score&&h.score[j]>h.score[1-j]?'win':''}">${t.map(name).join(' + ')} ${h.score?` · ${h.score[j]} ${h.score[j]>h.score[1-j]?'(W)':'(L)'}`:''}</div>`).join('')}<div class="actions"><button class="secondary" data-edit="${i}">Edit score</button><button class="secondary danger" data-delete="${i}">Delete match</button></div></div>`).reverse().join(''):'<span class="muted">No completed matches yet.</span>');$('content').querySelectorAll('[data-edit]').forEach(e=>e.onclick=()=>scoreDialog(Number(e.dataset.edit)));$('content').querySelectorAll('[data-delete]').forEach(e=>e.onclick=()=>{if(confirm('Delete this match and recalculate all statistics?')){s.history.splice(Number(e.dataset.delete),1);s.pending=null;save();render()}})}
+function connection(){$('connection').textContent=navigator.onLine?'● Online':'● Offline'}window.addEventListener('online',connection);window.addEventListener('offline',connection);connection();save();render();if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>toast('Offline setup unavailable'));
 })();
-</script>
-</body>
-</html>
+</script></body></html>

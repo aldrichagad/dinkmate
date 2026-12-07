@@ -1,6 +1,6 @@
 # DinkMate
 
-An installable, offline-capable pickleball open-play matcher for 10 players, one court, doubles.
+An installable, offline-capable pickleball open-play matcher for a flexible roster, one court, doubles.
 
 ## Files
 - `index.html` — app
@@ -26,7 +26,7 @@ An installable, offline-capable pickleball open-play matcher for 10 players, one
 
 ## How it works
 - Selects the four players with the fewest completed games.
-- Randomizes selection among players tied on game count.
+- Prioritizes longest rest among players tied on game count, then randomizes ties.
 - Chooses among the three possible doubles team splits, minimizing repeated teammate pairings first and repeated opponent pairings second.
 - Game counts and history are saved locally in the browser on the controlling device.
 
@@ -34,3 +34,6 @@ An installable, offline-capable pickleball open-play matcher for 10 players, one
 This is a single-device app. It does not sync across phones. Keep using the same installed app/browser profile and do not clear Safari website data if you want to preserve the session. Export/backup and cross-device sync are not included in this first version.
 
 Offline use requires the app to have been opened online at least once after publishing. Service workers require HTTPS; GitHub Pages provides HTTPS.
+
+## Version 2
+Upload index.html, sw.js and README.md to the existing repository root. Reopen online and reload after the new service worker installs. Existing v1 history is retained; unscored games count toward GP but not win percentage. Custom matches, score edits, match deletion, roster management and leaderboard are included. New players start at zero games and may receive priority until caught up.
