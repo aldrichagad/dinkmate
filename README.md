@@ -37,3 +37,6 @@ Offline use requires the app to have been opened online at least once after publ
 
 ## Version 2
 Upload index.html, sw.js and README.md to the existing repository root. Reopen online and reload after the new service worker installs. Existing v1 history is retained; unscored games count toward GP but not win percentage. Custom matches, score edits, match deletion, roster management and leaderboard are included. New players start at zero games and may receive priority until caught up.
+
+## v2.1 — Match lifecycle
+Generate or confirm teams, then explicitly Start match. Live matches lock teams and roster changes, survive reloads, and can be finished with scores or abandoned without statistics. Existing pending matches remain ready to start.
