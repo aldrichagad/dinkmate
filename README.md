@@ -40,3 +40,6 @@ Upload index.html, sw.js and README.md to the existing repository root. Reopen o
 
 ## v2.1 — Match lifecycle
 Generate or confirm teams, then explicitly Start match. Live matches lock teams and roster changes, survive reloads, and can be finished with scores or abandoned without statistics. Existing pending matches remain ready to start.
+
+## v3 live mode
+Upload index.html, sw.js and README.md. Sign in on the main URL; share ?view=live. Use one host device. First host initialization requires internet. Changes during an open offline host session are saved locally and sync on reconnect. Public liveSession contains roster and scores. QR sharing not included.
