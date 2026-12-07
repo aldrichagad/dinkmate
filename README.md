@@ -43,3 +43,6 @@ Generate or confirm teams, then explicitly Start match. Live matches lock teams 
 
 ## v3 live mode
 Upload index.html, sw.js and README.md. Sign in on the main URL; share ?view=live. Use one host device. First host initialization requires internet. Changes during an open offline host session are saved locally and sync on reconnect. Public liveSession contains roster and scores. QR sharing not included.
+
+## v3.1 — Game timer
+Start records a timestamp; Finish freezes it before score entry. Canceling score entry leaves the match ended; reopen Enter final score to save. History stores duration and timestamps; Edit duration accepts minutes:seconds. Older games have unknown duration and are excluded from averages. Spectators calculate elapsed time locally from synced timestamps; device clock differences can affect live display. No new Firebase configuration. Existing offline limitations remain.
